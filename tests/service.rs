@@ -88,8 +88,10 @@ struct ServiceWorld {
 
 #[given("the service is running")]
 fn given_the_service_is_running(world: &mut ServiceWorld) {
-    let encode_secret = JwtEncodeSecret::from_shared_secret(SHARED_SECRET);
-    let decode_secret = JwtDecodeSecret::from_shared_secret(SHARED_SECRET);
+    let encode_secret = JwtEncodeSecret::from_shared_secret(SHARED_SECRET)
+        .expect("Could not create JWT encode secret");
+    let decode_secret = JwtDecodeSecret::from_shared_secret(SHARED_SECRET)
+        .expect("Could not create JWT decode secret");
     let tempdir = tempfile::Builder::new()
         .prefix("feed_key_")
         .tempdir()

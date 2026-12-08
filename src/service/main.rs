@@ -18,7 +18,8 @@ fn load_key(key_path: &Path) -> Result<Vec<u8>, String> {
 async fn main() {
     let cli = Cli::default();
     let secret = if let Some(s) = cli.jwt_secret.jwt_shared_secret {
-        Ok(JwtDecodeSecret::from_shared_secret(&s))
+        JwtDecodeSecret::from_shared_secret(&s)
+            .map_err(|e| format!("Error loading shared JWT secret: {}", e))
     } else if let Some(rsa_key_path) = cli.jwt_secret.jwt_rsa_key {
         match load_key(&rsa_key_path) {
             Ok(key) => match JwtDecodeSecret::from_rsa_pem(&key) {
