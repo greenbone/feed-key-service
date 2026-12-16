@@ -175,8 +175,12 @@ impl App {
                 tls_client_ca_cert.into(),
             )));
         }
-        let client_cert_verifier = WebPkiClientVerifier::builder(Arc::new(root_store)).build()?;
-        let mut server_config = ServerConfig::builder()
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let client_cert_verifier =
+            WebPkiClientVerifier::builder_with_provider(Arc::new(root_store), provider.clone())
+                .build()?;
+        let mut server_config = ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()?
             .with_client_cert_verifier(client_cert_verifier)
             .with_single_cert(vec![server_cert], server_key)?;
 
